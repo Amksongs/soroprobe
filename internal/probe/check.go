@@ -289,6 +289,10 @@ func (p *Prober) Check(ctx context.Context, req CheckRequest) (*CheckResult, err
 		}
 	}
 
+	if check, ok := costCheck(req, sim); ok {
+		result.Checks = append(result.Checks, check)
+	}
+
 	result.OK = true
 	for _, c := range result.Checks {
 		if c.Outcome == OutcomeFail {

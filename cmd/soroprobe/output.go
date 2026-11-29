@@ -741,11 +741,9 @@ func renderNetwork(w io.Writer, r *probe.NetworkResult, configuredPassphrase str
 
 	bw.printf("%-18s %s\n", s.bold("rpc url"), redactURL(r.RPCURL))
 
-	statusStr := r.Status
+	statusStr := s.red(r.Status)
 	if r.Status == "healthy" {
 		statusStr = s.green(r.Status)
-	} else {
-		statusStr = s.red(r.Status)
 	}
 	bw.printf("%-18s %s\n", s.bold("health"), statusStr)
 	bw.printf("%-18s %d\n", s.bold("latest ledger"), r.LatestLedger)

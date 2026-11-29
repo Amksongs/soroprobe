@@ -278,6 +278,10 @@ type SimulateResult struct {
 	// Events are decoded diagnostic events from the simulation.
 	Events []Event `json:"events,omitempty"`
 
+	// CallTree is the nested cross-contract invocation tree reconstructed
+	// from diagnostic events when Trace is requested.
+	CallTree []*TraceFrame `json:"call_tree,omitempty"`
+
 	// Auth lists the authorization entries the call requires.
 	Auth []AuthEntry `json:"auth,omitempty"`
 
@@ -369,7 +373,7 @@ func (p *Prober) Simulate(ctx context.Context, req SimulateRequest) (*SimulateRe
 			return nil, err
 		}
 
-		built, err := p.buildSimulateResult(req, resp)
+		built, err := p.buildSimulateResult(ctx, req, resp)
 		if err != nil {
 			return nil, err
 		}
@@ -505,7 +509,7 @@ func (p *Prober) typeArgs(ctx context.Context, req SimulateRequest) (typedArgs, 
 	return out, nil
 }
 
-func (p *Prober) buildSimulateResult(req SimulateRequest, resp protocol.SimulateTransactionResponse) (*SimulateResult, error) {
+func (p *Prober) buildSimulateResult(ctx context.Context, req SimulateRequest, resp protocol.SimulateTransactionResponse) (*SimulateResult, error) {
 	result := &SimulateResult{
 		ContractID:   req.ContractID,
 		Function:     req.Function,
@@ -576,6 +580,16 @@ func (p *Prober) buildSimulateResult(req SimulateRequest, resp protocol.Simulate
 		p.log.Debug("could not decode diagnostic events", "err", err)
 	} else {
 		result.Events = events
+	}
+
+	if req.Trace {
+		frames, err := buildCallTrace(resp.EventsXDR)
+		if err != nil {
+			p.log.Debug("could not build call tree", "err", err)
+		} else {
+			p.nameTraceArgs(ctx, frames)
+			result.CallTree = frames
+		}
 	}
 
 	return result, nil

@@ -60,9 +60,13 @@ func (p *Prober) Events(ctx context.Context, contractID string, opts EventsOptio
 		if err != nil {
 			return nil, fmt.Errorf("invalid topic filter %q: %w", opts.Topic, err)
 		}
+		topicBytes, err := topicVal.MarshalBinary()
+		if err != nil {
+			return nil, fmt.Errorf("marshal topic filter: %w", err)
+		}
 		filter.Topics = []protocol.TopicFilter{
 			{
-				{ScVal: &topicVal},
+				{ScVal: topicBytes},
 				{Wildcard: stringPtr("**")},
 			},
 		}

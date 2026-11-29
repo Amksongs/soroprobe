@@ -14,6 +14,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"embed"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -359,9 +360,9 @@ func (f *Fake) GetEvents(_ context.Context, req protocol.GetEventsRequest) (prot
 			if len(filter.Topics) > 0 && len(ev.TopicXDR) > 0 {
 				// Basic topic check against first topic segment
 				for _, tf := range filter.Topics {
-					if len(tf) > 0 && tf[0].ScVal != nil {
-						wantScValB64, err := xdr.MarshalBase64(tf[0].ScVal)
-						if err == nil && ev.TopicXDR[0] != wantScValB64 {
+					if len(tf) > 0 && len(tf[0].ScVal) > 0 {
+						wantScValB64 := base64.StdEncoding.EncodeToString(tf[0].ScVal)
+						if ev.TopicXDR[0] != wantScValB64 {
 							matched = false
 							break
 						}

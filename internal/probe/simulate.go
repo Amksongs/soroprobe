@@ -44,6 +44,10 @@ type SimulateRequest struct {
 	// Decimals, when set, formats integer return values as token amounts
 	// with this decimal count.
 	Decimals *int `json:"decimals,omitempty"`
+	// DisableTypedDecoding, when true, skips ABI-guided argument annotation
+	// and returns arguments as given. Set by Check when a WASM hash mismatch
+	// is detected, since the cataloged interface may not match the live code.
+	DisableTypedDecoding bool `json:"-"`
 }
 
 // ErrBaselineMismatch is returned when a baseline names a different contract
@@ -462,7 +466,10 @@ type typedArgs struct {
 // helpfully.
 func (p *Prober) typeArgs(ctx context.Context, req SimulateRequest) (typedArgs, error) {
 	out := typedArgs{args: req.Args}
-	if p.abi == nil {
+	if p.abi == nil || req.DisableTypedDecoding {
+		if req.DisableTypedDecoding {
+			out.note = "typed decoding disabled due to SoroVault WASM hash mismatch"
+		}
 		return out, nil
 	}
 	typer, ok := p.codec.(interface{ HasType(string) bool })

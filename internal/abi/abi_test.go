@@ -225,7 +225,7 @@ func TestSoroVaultErrors(t *testing.T) {
 
 func TestNewSoroVaultValidatesURL(t *testing.T) {
 	t.Parallel()
-	for _, bad := range []string{"", "localhost:8080", "ftp://vault", "http://"} {
+	for _, bad := range []string{"-", "localhost:8080", "ftp://vault", "http://"} {
 		_, err := abi.NewSoroVault(bad, nil, 0)
 		assert.Error(t, err, bad)
 	}
